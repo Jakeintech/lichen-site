@@ -1,0 +1,121 @@
+<!--meta
+title: Lichen: a logic puzzle of rings and exact numbers
+description: Tap a colony of lichen and it spreads one ring across the rock. Every colony must end at exactly its number. A quiet logic puzzle for iPhone and iPad, coming soon to the App Store.
+-->
+<section class="hero wrap">
+  <div class="hero-copy">
+    <p class="eyebrow">A logic puzzle for iPhone and iPad</p>
+    <h1>One ring at a time.</h1>
+    <p class="sub">Every colony ends at exactly its number.</p>
+    <p class="lede">Colonies of lichen sit on a slab of rock. Tap a colony and it spreads one ring into every empty cell it touches. A ring is all or nothing, so the way to shrink one is to let a neighbour take some of its cells first.</p>
+    <div class="cta">
+      <a class="primary" href="#play">Play three rocks</a>
+      {{store_cta}}
+    </div>
+    <p class="note">Free to download. No ads, no subscription, no accounts, no timers.</p>
+  </div>
+  {{hero_visual}}
+</section>
+
+<section class="section wrap" aria-labelledby="screens-title">
+  <header class="section-head">
+    <p class="eyebrow">On the rock</p>
+    <h2 id="screens-title">The rock is the whole screen</h2>
+    <p>One slab, a legend of colonies, one line of text, three quiet buttons.</p>
+  </header>
+  {{screens}}
+</section>
+
+<section class="section wrap" id="how" aria-labelledby="how-title">
+  <header class="section-head">
+    <p class="eyebrow">The rules</p>
+    <h2 id="how-title">How it grows</h2>
+    <p>Three sentences, shown on the second rock of the field guide.</p>
+  </header>
+  {{steps}}
+</section>
+
+<section class="section wrap play" id="play" aria-labelledby="play-title">
+  <header class="section-head">
+    <p class="eyebrow">Playable here</p>
+    <h2 id="play-title">Try the first three rocks</h2>
+    <p>Press a colony to see its next ring. Release to grow it. Slide off to cancel.</p>
+  </header>
+  <div class="play-col">
+  <div class="demo" id="demo">
+    <div class="bar">
+      <div class="where"><p class="eyebrow" data-el="eyebrow">Rock 1 of {{demo_count}}</p><h3 data-el="name">First ring</h3></div>
+      <button class="quiet" type="button" data-el="sound" aria-pressed="false">Sound off</button>
+    </div>
+    <div class="stage" data-el="stage"><canvas data-el="board" role="img" aria-label="The rock. Use the colony buttons below it to grow each colony."></canvas></div>
+    <div class="legend" data-el="legend"></div>
+    <p class="status" data-el="status" aria-live="polite"></p>
+    <div class="controls">
+      <button class="quiet" type="button" data-el="undo">Undo</button>
+      <button class="quiet" type="button" data-el="restart">Restart</button>
+      <button class="quiet" type="button" data-el="hint">Hint</button>
+      <button class="primary" type="button" data-el="next" hidden>Next rock</button>
+    </div>
+    <div class="tiles" data-el="tiles" role="group" aria-label="Rocks"></div>
+    <noscript><p class="status">The playable rocks need JavaScript. The pictures above show the same rules.</p></noscript>
+  </div>
+  <p class="after-demo">These are rocks 1 to 3. The app's field guide has 60, and there is a new Daily rock every day.</p>
+  </div>
+</section>
+
+<section class="section wrap" aria-labelledby="notes-title">
+  <header class="section-head">
+    <p class="eyebrow">Field notes</p>
+    <h2 id="notes-title">What is in the app</h2>
+  </header>
+  <ul class="features">
+    <li class="feature">{{swatch_0}}<h3>The ring shows before it grows</h3><p>Press a colony and its next ring appears, with the arithmetic in one line: "Rust takes 3 of the 5 it needs." Release to grow. A ring that is too big shows in red.</p></li>
+    <li class="feature">{{swatch_1}}<h3>Failure names itself</h3><p>Too many cells and the colony has overgrown. Too few and it is boxed in. The status line says which colony and by how much. Undo is free and unlimited.</p></li>
+    <li class="feature">{{swatch_2}}<h3>A hint that rewinds</h3><p>Hint pulses a colony whose ring still leads to a covered rock. On a rock that can no longer be finished, it rewinds to the last point where it could.</p></li>
+    <li class="feature">{{swatch_3}}<h3>A new rock every day</h3><p>The Daily rock is the same for everyone and changes at midnight UTC. Gentle early in the week, Steady midweek, Thorny at the weekend. No account and no server.</p></li>
+    <li class="feature">{{swatch_4}}<h3>Sixty rocks, then wild rocks</h3><p>The field guide holds sixty hand-checked rocks, with twin patches and colonies that spread diagonally. Wild rocks are made on your device, and a solver checks each one before you see it.</p></li>
+    <li class="feature">{{swatch_5}}<h3>Playable without colour</h3><p>Every species has a glyph as well as a colour. Diagonal spreaders carry a diamond badge and bare rock carries four pebbles. Each colony is also a labelled button, so the game works with VoiceOver.</p></li>
+  </ul>
+</section>
+
+<section class="section wrap" aria-labelledby="stats-title">
+  <h2 class="visually-hidden" id="stats-title">In numbers</h2>
+  <ul class="stats" aria-label="0 accounts, 0 ads, 0 timers, 1 purchase">
+    <li><span class="stat-number">0</span><span class="stat-label">accounts</span></li>
+    <li><span class="stat-number">0</span><span class="stat-label">ads</span></li>
+    <li><span class="stat-number">0</span><span class="stat-label">timers</span></li>
+    <li><span class="stat-number">1</span><span class="stat-label">purchase</span></li>
+  </ul>
+</section>
+
+<section class="section wrap" aria-labelledby="purchase-title">
+  <header class="section-head">
+    <p class="eyebrow">One purchase</p>
+    <h2 id="purchase-title">Free to start, bought once</h2>
+    <p>Lichen is a free download. One purchase, {{unlock_name}}, opens the rest.{{unlock_price_note}} Family Sharing is on. There is no subscription and nothing to buy twice.</p>
+  </header>
+  <div class="tiers">
+    <div class="tier">
+      <h3>Free</h3>
+      <ul>
+        <li>Field guide rocks 1 to 15</li>
+        <li>Today's Daily rock</li>
+        <li>Gentle wild rocks</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h3>{{unlock_name}}</h3>
+      <ul>
+        <li>Field guide rocks 16 to 60</li>
+        <li>The Daily archive</li>
+        <li>Steady and Thorny wild rocks</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap closing" aria-labelledby="soon-title">
+  <h2 id="soon-title">Coming soon to the App Store</h2>
+  <p>Lichen is not out yet. When it is, the App Store link will be on this page. Until then, the <a href="#play">first three rocks</a> are playable above, and questions are welcome at {{mailto}}.</p>
+</section>
+<script src="assets/demo.js" defer></script>

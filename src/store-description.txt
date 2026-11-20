@@ -1,0 +1,30 @@
+Tap a colony of lichen and it spreads one ring across the rock.
+Every colony must end at exactly the number on its seed.
+A ring is all or nothing, so the only way to shrink one is to let a neighbour get there first.
+
+Lichen is a quiet logic puzzle for one finger. No timer, no score, no lives, no ads.
+
+HOW IT GROWS
+Tap a colony and it claims every empty cell it touches. Its number drops by the cells it took. Colonies block each other, and bare rock blocks everyone.
+
+EXACTLY ITS NUMBER
+Too few and the colony is boxed in. Too many and it has overgrown. Hold a colony to see its next ring before you commit: the status line does the arithmetic, and a ring that is too big shows in red. Undo is free and unlimited. A hint is always there, and on a rock that can no longer be finished it rewinds you to the last point where it could.
+
+A NEW ROCK EVERY DAY
+The Daily rock is the same for everyone, with no account and no server. Gentle early in the week, Steady midweek, Thorny at the weekend. Share your result without spoiling the rock.
+
+SIXTY ROCKS, THEN ENDLESS
+The field guide holds sixty hand-checked rocks that introduce twin patches and colonies that spread diagonally. After that, wild rocks are made fresh on your device, and every one is checked by a solver before you see it.
+
+MADE FOR ONE FINGER
+Press to preview, release to grow, slide off to cancel. Soft haptics and plucked notes follow each ring. Each has its own switch.
+
+PLAYABLE WITHOUT COLOUR
+Every species has a glyph as well as a colour. Every colony is also a labelled button, so the whole game works with VoiceOver.
+
+PRIVATE
+No account. No ads. No tracking. Nothing you do in Lichen leaves your device.
+
+ONE PURCHASE
+Free: field guide rocks 1 to 15, today's Daily rock, and Gentle wild rocks.
+Lichen Unlocked, bought once: field guide rocks 16 to 60, the Daily archive with every past date, and Steady and Thorny wild rocks. Family Sharing is on. No subscription.

@@ -1,0 +1,188 @@
+{
+ "_comment": "Vendored from the app repo (web/pack.json) by build.py --sync. Do not edit by hand.",
+ "demo": [
+  {
+   "number": 1,
+   "name": "First ring",
+   "level": {
+    "colonies": [
+     {
+      "reach": "edge",
+      "seeds": [
+       0
+      ],
+      "target": 5
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       5
+      ],
+      "target": 4
+     }
+    ],
+    "height": 3,
+    "id": "c1",
+    "walls": [],
+    "width": 3
+   },
+   "solution": [
+    0,
+    1,
+    0,
+    0
+   ],
+   "hash": "8d663ed1f9d60669"
+  },
+  {
+   "number": 2,
+   "name": "All or nothing",
+   "level": {
+    "colonies": [
+     {
+      "reach": "edge",
+      "seeds": [
+       0
+      ],
+      "target": 6
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       5
+      ],
+      "target": 6
+     }
+    ],
+    "height": 3,
+    "id": "c2",
+    "walls": [],
+    "width": 4
+   },
+   "solution": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    1
+   ],
+   "hash": "67a2cc5840c40ac5"
+  },
+  {
+   "number": 3,
+   "name": "Three on a slab",
+   "level": {
+    "colonies": [
+     {
+      "reach": "edge",
+      "seeds": [
+       7
+      ],
+      "target": 4
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       0
+      ],
+      "target": 4
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       10
+      ],
+      "target": 7
+     }
+    ],
+    "height": 4,
+    "id": "c3",
+    "walls": [
+     8
+    ],
+    "width": 4
+   },
+   "solution": [
+    0,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "hash": "b96bbe262289812b"
+  }
+ ],
+ "hero": {
+  "number": 13,
+  "name": "Tall face",
+  "level": {
+   "colonies": [
+    {
+     "reach": "edge",
+     "seeds": [
+      13,
+      35
+     ],
+     "target": 7
+    },
+    {
+     "reach": "edge",
+     "seeds": [
+      38
+     ],
+     "target": 6
+    },
+    {
+     "reach": "edge",
+     "seeds": [
+      14
+     ],
+     "target": 18
+    },
+    {
+     "reach": "edge",
+     "seeds": [
+      0
+     ],
+     "target": 3
+    },
+    {
+     "reach": "corner",
+     "seeds": [
+      12
+     ],
+     "target": 3
+    }
+   ],
+   "height": 7,
+   "id": "c13",
+   "walls": [
+    3,
+    11,
+    15,
+    16,
+    25
+   ],
+   "width": 6
+  },
+  "solution": [
+   0,
+   2,
+   2,
+   3,
+   2,
+   1,
+   2,
+   1,
+   1,
+   2,
+   4,
+   4
+  ],
+  "hash": "c8f536af33845316",
+  "taps": 5,
+  "held": 1
+ }
+}
