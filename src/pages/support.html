@@ -1,83 +1,94 @@
 <!--meta
 title: Support | Lichen
-description: Answers about Lichen: the exact-number rule, why a ring is all or nothing, the diamond badge and the pebbles, Undo and Hint, the Daily rock, restoring the purchase, Game Center, iPad and Mac.
+description: Answers about Lichen: what the numbers mean, why a ring is all or nothing, bare rock, Undo and Hint, the Daily compound, the periodic table, restoring the purchase, Game Center, iPad and Mac.
 -->
 <article class="doc wrap">
   <p class="eyebrow">Lichen</p>
   <h1>Support</h1>
-  <p class="lede">The rules, the marks on the rock, the Daily rock and the purchase. If the answer is not here, write to {{mailto}}.</p>
+  <p class="lede">Short answers. For anything else, write to {{mailto}}.</p>
 
   <h2 id="rules">The rules</h2>
 
-  <div class="qa" id="exact-number">
-    <h3>Why must a colony end at exactly its number?</h3>
-    <p>The number on a colony's seed is how many cells it still needs. Each ring it grows lowers the number by the cells it took. At zero the badge shows a check and the colony is finished. The rock is covered when every colony is finished.</p>
-    <p>Too few is as wrong as too many. A colony that takes more cells than it needs has <strong>overgrown</strong>, and its badge shows by how much. A colony that still needs cells and has no empty cell left to grow into is <strong>boxed in</strong>. In both cases the status line names the colony, and Undo steps back.</p>
+  <div class="qa" id="numbers">
+    <h3>What do the numbers mean?</h3>
+    <p>Each rock is a compound, and each colony gathers one element. The formula says how many of that atom the compound needs: glucose, C₆H₁₂O₆, needs 6 carbon, 12 hydrogen and 6 oxygen. One cell is one atom.</p>
+    <p>The badge on a colony counts the cells it still has to fill. The button under the rock shows cells filled of cells needed, such as "Carbon 1/2". Fill every count exactly and the compound is made.</p>
+    <p>It is counts only. There are no bonds and no structure.</p>
   </div>
 
   <div class="qa" id="all-or-nothing">
     <h3>Why is a ring all or nothing?</h3>
-    <p>A tap grows the whole ring: every empty cell the colony touches. There is no way to take part of a ring. That is the puzzle. To make a ring smaller, let a neighbouring colony take some of those cells first.</p>
-    <p>Hold a colony to see its next ring before you commit. The status line does the arithmetic, for example "Rust takes 3 of the 5 it needs." A ring that is too big shows in red. Release to grow, or slide off the colony to cancel.</p>
+    <p>A tap takes every empty cell the colony touches. You cannot take part of a ring. If the ring is too big, grow a neighbour first so it takes some of those cells.</p>
+    <p>Hold a colony to see its ring before you let go. A ring that is too big shows in red. Slide off to cancel.</p>
   </div>
 
-  <div class="qa" id="marks">
-    <h3>What do the diamond badge and the four pebbles mean?</h3>
-    <p>A <strong>round badge</strong> marks a colony that spreads only into cells that share an edge with it. A <strong>diamond badge</strong> marks a colony that also spreads diagonally, so its rings reach further.</p>
-    <p><strong>Four pebbles</strong> mark bare rock. Nothing grows on bare rock, and it blocks every colony.</p>
-    <p>Some colonies have two patches with the same badge on each. One tap grows both.</p>
+  <div class="qa" id="over">
+    <h3>What if I take too many, or too few?</h3>
+    <p>Too many and the colony has overgrown. Too few with nowhere left to grow and it is boxed in. The line under the rock says which colony and by how much. Undo steps back.</p>
+  </div>
+
+  <div class="qa" id="pebbles">
+    <h3>What do the four pebbles mean?</h3>
+    <p>Bare rock. Nothing grows there, and it blocks every colony.</p>
   </div>
 
   <div class="qa" id="colour">
     <h3>Can I play without telling the colours apart?</h3>
-    <p>Yes. Every species has a glyph as well as a colour: Sulphur a dot, Rust a ring, Sage a triangle, Slate a square, Rose a diamond, Plum a plus. Every colony is also a labelled button under the rock, so the whole game can be played with VoiceOver without touching the rock itself.</p>
+    <p>Yes. Every cell carries its element's symbol, and every colony is also a labelled button under the rock, so the game works with VoiceOver.</p>
   </div>
 
   <h2 id="help">Undo and Hint</h2>
 
   <div class="qa" id="undo">
     <h3>Does Undo cost anything?</h3>
-    <p>No. Undo is free and unlimited, and Restart returns the rock to its start. There are no lives and no timer. A rock covered without an undo earns a small dot on its tile in the field guide, and that is the only difference.</p>
+    <p>No. Undo is free and unlimited. Restart puts the rock back to its start. There are no lives and no timer.</p>
   </div>
 
   <div class="qa" id="hint">
     <h3>What does Hint do?</h3>
-    <p>If the rock can still be finished, Hint pulses the next ring of a colony that keeps it finishable, and the status line names that colony. If the rock can no longer be finished, Hint rewinds to the last board that can and says how many taps it took back. Using Hint counts as an undo for the dot on the tile.</p>
+    <p>If the rock can still be finished, Hint pulses a ring that works and names its colony. If it cannot, Hint steps back to the last board that can and says how many taps it took back. A hint counts as an undo.</p>
   </div>
 
   <div class="qa" id="sound">
     <h3>Can I turn off the sound or the haptics?</h3>
-    <p>Yes. Each has its own switch in Settings. Neither carries anything that is not also on screen.</p>
+    <p>Yes. Each has its own switch in Settings.</p>
   </div>
 
-  <h2 id="daily">The Daily rock</h2>
+  <h2 id="daily">The Daily compound</h2>
 
   <div class="qa" id="utc">
-    <h3>When does the Daily rock change?</h3>
-    <p>At midnight UTC. Everyone gets the same rock for the same date. It is made on your device from the date, so there is no server and no account. Because the day is counted in UTC, the new rock arrives at a different local hour depending on where you are.</p>
+    <h3>When does it change?</h3>
+    <p>At midnight UTC, so the local hour depends on where you are. Everyone gets the same rock for the same date, with no account and no server.</p>
   </div>
 
   <div class="qa" id="week">
     <h3>Why is the weekend harder?</h3>
-    <p>The week has a shape. Monday and Tuesday are Gentle. Wednesday, Thursday and Friday are Steady. Saturday and Sunday are Thorny.</p>
+    <p>Monday and Tuesday are Gentle. Wednesday to Friday are Steady. Saturday and Sunday are Thorny.</p>
   </div>
 
   <div class="qa" id="archive">
     <h3>Can I play a day I missed?</h3>
-    <p>Today's Daily rock is free. Past dates are in the Daily archive, which is part of {{unlock_name}}.</p>
+    <p>Today's Daily compound is free. Past dates are in the Daily archive, part of {{unlock_name}}.</p>
+  </div>
+
+  <h2 id="collection">The periodic table</h2>
+
+  <div class="qa" id="table">
+    <h3>What lights up the periodic table?</h3>
+    <p>Making a compound. Each one lights the elements it used. Under the table is the list of compounds you have made.</p>
   </div>
 
   <h2 id="purchase">The purchase</h2>
 
   <div class="qa" id="unlocked">
     <h3>What is free, and what does {{unlock_name}} add?</h3>
-    <p>Free: field guide rocks 1 to 15, today's Daily rock, and Gentle wild rocks.</p>
-    <p>{{unlock_name}} is one purchase, bought once.{{unlock_price_note}} It adds field guide rocks 16 to 60, the Daily archive, and Steady and Thorny wild rocks. There is no subscription, and there are no ads in either case.</p>
+    <p>Free: the first 15 compounds of the field guide, today's Daily compound, and Gentle wild compounds.</p>
+    <p>{{unlock_name}} is one purchase, bought once.{{unlock_price_note}} It adds compounds 16 to 60, the Daily archive, and Steady and Thorny wild compounds. No subscription, and no ads either way.</p>
   </div>
 
   <div class="qa" id="restore">
     <h3>How do I restore my purchase?</h3>
-    <p>Restore is in two places: on the paywall, and in Settings. Use the Apple Account that made the purchase. Family Sharing is on, so members of your family group can use it too.</p>
+    <p>Restore is on the paywall and in Settings. Use the Apple Account that made the purchase. Family Sharing is on.</p>
   </div>
 
   <div class="qa" id="refund">
@@ -89,22 +100,22 @@ description: Answers about Lichen: the exact-number rule, why a ring is all or n
 
   <div class="qa" id="game-center">
     <h3>Does Lichen use Game Center?</h3>
-    <p>Only if you want it to. Game Center is optional. Lichen has five achievements and no leaderboards, because the game has no score. Without Game Center the game plays the same.</p>
+    <p>Only if you want it to. There are five achievements and no leaderboards, because the game has no score. Without Game Center it plays the same.</p>
   </div>
 
   <div class="qa" id="ipad-mac">
     <h3>Does Lichen run on iPad and Mac?</h3>
-    <p>Lichen is made for iPhone and iPad, in portrait. On iPad the rock sits in the same single column, and a pointer works: hover over a colony to see its next ring, click to grow it.</p>
-    <p>If the App Store offers Lichen on your Mac, that is the iPad app running on a Mac with Apple silicon. It plays the same way with a pointer.</p>
+    <p>Lichen is made for iPhone and iPad, in portrait. On iPad a pointer works: hover to preview, click to grow.</p>
+    <p>If the App Store offers Lichen on your Mac, that is the iPad app running on Apple silicon. It plays the same way.</p>
   </div>
 
   <div class="qa" id="progress">
     <h3>Where is my progress kept?</h3>
-    <p>On your device. Lichen has no account and no server, so progress does not move between devices through Lichen, and deleting the app deletes it. Your purchase is separate: it belongs to your Apple Account and can always be restored.</p>
+    <p>On your device. There is no account, so progress does not move between devices through Lichen, and deleting the app deletes it. Your purchase belongs to your Apple Account and can always be restored.</p>
   </div>
 
   <div class="contact-card" id="contact">
     <h2>Contact</h2>
-    <p>Write to {{mailto}}. It helps to say which device you use and which rock you were on.</p>
+    <p>Write to {{mailto}}. It helps to say which device you use and which compound you were on.</p>
   </div>
 </article>

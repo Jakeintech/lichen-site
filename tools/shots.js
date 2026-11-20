@@ -1,4 +1,4 @@
-// Drives the built site in a real browser: plays the embedded rocks through real clicks and taps,
+// Drives the built site in a real browser: makes the embedded compounds through real clicks and taps,
 // measures the layout, watches every request, and captures screenshots to look at.
 //
 //   python3 -m http.server 8000            (in the folder that CONTAINS lichen-site, so paths match Pages)
@@ -8,7 +8,7 @@
 // Google Chrome when PLAYWRIGHT_CHANNEL=chrome, otherwise Playwright's own Chromium.
 const { chromium } = require('playwright');
 const path = require('path');
-const rocks = require(path.resolve(__dirname, '../src/rocks.json'));
+const rocks = require(path.resolve(__dirname, '../src/rocks.json')).rocks;
 
 (async () => {
   const base = process.argv[2], out = process.argv[3];
@@ -54,44 +54,58 @@ const rocks = require(path.resolve(__dirname, '../src/rocks.json'));
     await ctx.close();
   }
 
-  // 2. Play every embedded rock to "Rock covered" with real input: mouse on the wide page, touch on the phone.
+  // 2. Make every embedded compound with real input: mouse on the wide page, touch on the phone. Along the way,
+  //    read what a player reads: the formula line, the chips, the opening lines and the line when it is made.
   for (const [width, kind] of [[1440, 'mouse'], [390, 'touch']]) {
     const { ctx, page } = await open(width, 'light', 'index.html');
-    for (let i = 0; i < rocks.demo.length; i++) {
-      const e = rocks.demo[i], lv = e.level;
+    const shown = await page.evaluate(() => ({ rocks: LICHEN_ROCKS, atRest: LICHEN_AT_REST }));
+    const status = () => page.locator('#demo [data-el="status"]').textContent();
+    for (let i = 0; i < rocks.length; i++) {
+      const e = rocks[i], lv = e.level, lines = shown.rocks[i].lines;
       await page.locator('#demo canvas').scrollIntoViewIfNeeded();
-      for (const k of e.solution) {
-        const box = await page.locator('#demo canvas').boundingBox();
+      const head = await page.evaluate(() => { const el = document.querySelector('#demo [data-el="eyebrow"]');
+        return { text: el.textContent, transform: getComputedStyle(el).textTransform, name: document.querySelector('#demo [data-el="name"]').textContent,
+          chips: [...document.querySelectorAll('#demo [data-el="legend"] button')].map(b => b.textContent.replace(/\s+/g, ' ')) }; });
+      note(head.text === `${e.formula} · ${i + 1} of ${rocks.length}` && head.transform === 'none' && head.name === e.name,
+        `rock ${i + 1} by ${kind}: header "${head.text}" / "${head.name}", shown as written`);
+      const chips = lv.colonies.map((c, k) => `${e.symbols[k]}${e.elements[k]} ${c.seeds.length}/${c.target}`);
+      note(JSON.stringify(head.chips) === JSON.stringify(chips), `rock ${i + 1} by ${kind}: chips ${JSON.stringify(head.chips)}`);
+      note(await status() === e.opening, `rock ${i + 1} by ${kind}: opens "${await status()}"`);
+      for (let n = 0; n < e.solution.length; n++) {
+        const k = e.solution[n], box = await page.locator('#demo canvas').boundingBox();
         const cell = (box.width - 16) / lv.width, seed = lv.colonies[k].seeds[0];
         const x = box.x + 8 + (seed % lv.width + .5) * cell, y = box.y + 8 + (Math.floor(seed / lv.width) + .5) * cell;
         if (kind === 'touch') await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
         await page.waitForTimeout(60);
+        if (n === 0 && e.solution.length > 1) { const want = lines[1] || shown.atRest;
+          note(await status() === want, `rock ${i + 1} by ${kind}: after the first tap "${await status()}"`); }
       }
-      const line = await page.locator('#demo [data-el="status"]').textContent();
+      const line = await status(), want = `${e.name} made in ${e.solution.length} taps, no undos. ${e.note}`;
       const st = await page.evaluate(() => window.lichenDemo.state());
-      note(/^Rock covered in \d+ taps, no undos\.$/.test(line) && st.status === 'solved' && st.moves.length === e.solution.length,
-        `rock ${i + 1} by ${kind}: "${line}"`);
-      if (i === 0) { await page.waitForTimeout(900); await page.locator('#demo').screenshot({ path: `${out}/demo-rock1-covered-${kind}.png` }); }
-      if (i + 1 < rocks.demo.length) await page.locator('#demo [data-el="next"]').click();
+      note(line === want && st.status === 'solved' && st.moves.length === e.solution.length, `rock ${i + 1} by ${kind}: "${line}"`);
+      await page.waitForTimeout(900); await page.locator('#demo').screenshot({ path: `${out}/demo-rock${i + 1}-made-${kind}.png` });
+      if (i + 1 < rocks.length) await page.locator('#demo [data-el="next"]').click();
     }
     await ctx.close();
   }
 
-  // 3. The rest of the game's controls, once: a too-big ring, an overgrown colony, Undo, Hint, the colony buttons.
+  // 3. The rest of the controls, on rock 2: a ring that is too big, an overgrown colony, Undo, Hint, the colony buttons.
   {
     const { ctx, page } = await open(1440, 'dark', 'index.html');
     const status = () => page.locator('#demo [data-el="status"]').textContent();
     const chip = k => page.locator(`#demo [data-el="legend"] button[data-colony="${k}"]`);
     await page.locator('#demo canvas').scrollIntoViewIfNeeded();
-    await chip(0).click();                                    // Sulphur grows; the pointer stays on its button
-    note(/would take 3 but needs only 2/.test(await status()), `colony button previews a ring that is too big: "${await status()}"`);
-    await page.locator('#demo').screenshot({ path: `${out}/demo-too-big-dark.png` });
+    await page.locator('#demo [data-el="tiles"] button').nth(1).click();
+    await chip(0).hover();
+    note(await status() === 'Carbon would take 3 but needs only 2.', `colony button previews a ring that is too big: "${await status()}"`);
+    await page.waitForTimeout(100); await page.locator('#demo').screenshot({ path: `${out}/demo-too-big-dark.png` });
     await chip(0).click();
-    note(/Sulphur overgrew by 1\. Undo to step back\./.test(await status()), `overgrown names itself: "${await status()}"`);
+    note(await status() === 'Carbon overgrew by 1. Undo to step back.', `overgrown names itself: "${await status()}"`);
+    note((await chip(0).textContent()).replace(/\s+/g, ' ') === 'CCarbon +1', 'overgrown chip reads +1');
     await page.locator('#demo [data-el="undo"]').click();
     await page.locator('#demo [data-el="hint"]').click();
     await page.mouse.move(5, 5);
-    note(/^Try (Sulphur|Rust)\.$/.test(await status()), `hint names a colony: "${await status()}"`);
+    note(await status() === 'Try Hydrogen.', `hint names an element: "${await status()}"`);
     await ctx.close();
   }
 

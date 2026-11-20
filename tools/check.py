@@ -8,8 +8,9 @@ It serves the repo on a free local port under /lichen-site/ (the path GitHub Pag
      #fragment they refer to: all must answer 200 and every fragment must exist;
   2. confirms no page loads anything from another host, and lists the outbound links for review;
   3. checks the markup: every tag closed in order, no duplicate ids, one h1, a title and description;
-  4. checks the copy rules in visible text and in the scripts' strings: no exclamation marks, none of
-     the words the brief forbids, no leftover template braces;
+  4. checks the copy rules in visible text, structured data and the scripts' strings: no exclamation
+     marks, no claims about minds or learning, neither of the two words the owner ruled out, none of the
+     old colony names, no leftover template braces;
   5. checks privacy: the only address in the repo is the public support address in site.json, and, when
      the app repo is alongside, that none of its private review-contact values appear in any file here
      or in this repo's commit authors (values are compared, never printed);
@@ -38,7 +39,12 @@ PAGES = ['index.html', 'support.html', 'press.html', 'privacy-policy.html', 'ter
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 SVG_LEAF = {'rect', 'circle', 'path', 'line', 'polygon', 'ellipse', 'use'}
 OUTBOUND_OK = {'www.apple.com', 'reportaproblem.apple.com', 'docs.github.com', urllib.parse.urlparse(CFG['site_url']).netloc}
-FORBIDDEN = re.compile(r'\b(brain\w*|IQ|memor(?:y|ies)|smarter|smartest|intelligen\w*|cognit\w*)\b', re.I)
+FORBIDDEN = re.compile(r'\b(brain\w*|IQ|memor(?:y|ies)|smarter|smartest|intelligen\w*|cognit\w*|educat\w*|teach\w*)\b', re.I)
+# Words the owner ruled out of every line a visitor can read, and the old colony names players no longer see.
+BANNED_COPY = re.compile(r'\b(generators?|solvers?|Sulphur|Rust|Slate|Plum|diamonds?)\b', re.I)
+# engine.js is a verbatim copy of the app's rules and names one of its functions with a banned word; the demo
+# script calls it. Those two identifiers are code, not copy, and are the only places the word may appear.
+CODE_ONLY = re.compile(r'Engine\.solver\(|^\s*solver\(level\) \{', re.M)
 EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+')
 TEXT_SUFFIXES = {'.html', '.css', '.js', '.json', '.py', '.txt', '.xml', '.svg', '.md', ''}
 
@@ -61,7 +67,8 @@ class Page(HTMLParser):
         if tag not in VOID:
             self.stack.append(tag)
         if tag in ('script', 'style'):
-            self.skip += 1
+            self.skip += 0 if a.get('type') == 'application/ld+json' else 1   # structured data is copy too
+            self.ld = a.get('type') == 'application/ld+json'
         if 'id' in a:
             self.ids.append(a['id'])
         if tag == 'h1':
@@ -92,7 +99,8 @@ class Page(HTMLParser):
         if tag in VOID:
             return
         if tag in ('script', 'style'):
-            self.skip -= 1
+            self.skip -= 0 if getattr(self, 'ld', False) else 1
+            self.ld = False
         if not self.stack or self.stack[-1] != tag:
             fail(f'{self.name}: </{tag}> closes <{self.stack[-1] if self.stack else "nothing"}> (line {self.getpos()[0]})')
             if tag in self.stack:
@@ -216,7 +224,7 @@ def check_copy(pages):
         for chunk in p.text:
             if '!' in chunk:
                 fail(f'{name}: exclamation mark in visible copy: {chunk.strip()[:70]!r}')
-            m = FORBIDDEN.search(chunk)
+            m = FORBIDDEN.search(chunk) or BANNED_COPY.search(chunk)
             if m:
                 fail(f'{name}: forbidden word {m.group(0)!r} in: {chunk.strip()[:70]!r}')
     # strings a visitor can meet inside the scripts and styles
@@ -227,7 +235,16 @@ def check_copy(pages):
             fail(f'{path}:{line}: exclamation mark after a word')
         for m in FORBIDDEN.finditer(text):
             fail(f'{path}: forbidden word {m.group(0)!r}')
-    notes.append('copy: no exclamation marks and none of the forbidden words in visible text, alt text, meta text or scripts')
+        code = len(CODE_ONLY.findall(text))
+        for m in re.finditer(r'generators?|solvers?', CODE_ONLY.sub('', text), re.I):
+            fail(f'{path}: {m.group(0)!r} outside the engine function name')
+        if code and path.startswith('assets/'):
+            notes.append(f'{path}: the engine function name appears {code} times as code (the verbatim rules file and the call to it); no line of text uses the word')
+    for path in ('site.json', 'src/rocks.json'):
+        for m in BANNED_COPY.finditer((ROOT / path).read_text()):
+            fail(f'{path}: forbidden word {m.group(0)!r}')
+    notes.append('copy: no exclamation marks and none of the forbidden words (claims, the two ruled-out words, old colony names) '
+                 'in visible text, alt text, meta text, structured data or script strings')
 
 
 def repo_files():

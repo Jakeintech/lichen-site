@@ -2,8 +2,11 @@
 
 The rules mirror src/demo/engine.js (itself a mirror of LichenKit). They are used only to draw
 still pictures, and `self_check()` replays each rock's reference solution and compares the
-solved-board hash with the one exported by the Swift harness, so a drawing can never show a
+solved-board hash with the one exported by the Swift engine, so a drawing can never show a
 board the game could not reach.
+
+Each rock is a compound. A colony gathers one element, and every cell it has grown into carries
+that element's symbol; the seed carries a badge with the cells still to fill.
 
 Geometry comes from design/tokens.json (`board`), colours are CSS custom properties, so one SVG
 serves both themes.
@@ -13,8 +16,9 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FREE, WALL = -1, -2
+# Colour tokens by colony order. These are token names only; players see element names.
 SPECIES = ['sulphur', 'rust', 'sage', 'slate', 'rose', 'plum', 'sulphur', 'rust']
-NAMES = ['Sulphur', 'Rust', 'Sage', 'Slate', 'Rose', 'Plum', 'Sulphur', 'Rust']
+SYMBOL, SYMBOL_WIDE = .34, .28   # element symbol on a cell, as a share of the cell (one letter, two letters)
 
 
 # ---- tokens ---------------------------------------------------------------------------------
@@ -36,7 +40,7 @@ def geometry(tokens=None):
     num = lambda v: float(v.rstrip('pxms'))
     return {
         'inset': pct(board['cell-inset']), 'radius': pct(board['cell-radius']),
-        'badge': pct(board['badge-radius']), 'glyph': pct(board['glyph-radius']),
+        'badge': pct(board['badge-radius']), 'symbol': SYMBOL, 'symbolWide': SYMBOL_WIDE,
         'cellMax': num(board['cell-max']), 'cellMin': num(board['cell-min']),
         'slabPad': num(spacing['space-2']), 'slabRadius': num(radius['radius-lg']),
         'growPop': num(timing['grow-pop']), 'growStagger': num(timing['grow-stagger']),
@@ -113,12 +117,18 @@ def state_hash(owner):
     return format(h, 'x')
 
 
-def preview_line(level, owner, k):
-    """The status line the game shows while colony k is pressed."""
+def preview_line(entry, owner, k):
+    """The status line the game shows while colony k is held."""
+    level, name = entry['level'], entry['elements'][k]
     n, r = len(frontier(level, owner, k)), remaining(level, owner, k)
     if n > r:
-        return f'{NAMES[k]} would take {n} but needs only {r}.', True
-    return f'{NAMES[k]} takes {n} of the {r} it needs.', False
+        return f'{name} would take {n} but needs only {r}.', True
+    return f'{name} takes {n} of the {r} it needs.', False
+
+
+def made_line(entry):
+    """The status line when the compound is made by its reference solution."""
+    return f"{entry['name']} made in {len(entry['solution'])} taps, no undos. {entry['note']}"
 
 
 def self_check(entries):
@@ -134,29 +144,9 @@ def _n(v):
     return f'{v:.2f}'.rstrip('0').rstrip('.')
 
 
-def _glyph(k, cx, cy, r, cls):
-    k %= 6
-    if k == 0:
-        return f'<circle class="f-{cls}" cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r * .8)}"/>'
-    if k == 1:
-        return (f'<circle class="s-{cls}" fill="none" stroke-width="{_n(r * .55)}" '
-                f'cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(r * .8)}"/>')
-    if k == 2:
-        return (f'<path class="f-{cls}" d="M{_n(cx)} {_n(cy - r)}L{_n(cx + r)} {_n(cy + r * .85)}'
-                f'L{_n(cx - r)} {_n(cy + r * .85)}Z"/>')
-    if k == 3:
-        return (f'<rect class="f-{cls}" x="{_n(cx - r * .8)}" y="{_n(cy - r * .8)}" '
-                f'width="{_n(r * 1.6)}" height="{_n(r * 1.6)}"/>')
-    if k == 4:
-        q = r * 1.1
-        return (f'<path class="f-{cls}" d="M{_n(cx)} {_n(cy - q)}L{_n(cx + q)} {_n(cy)}'
-                f'L{_n(cx)} {_n(cy + q)}L{_n(cx - q)} {_n(cy)}Z"/>')
-    return (f'<path class="s-{cls}" fill="none" stroke-width="{_n(r * .55)}" '
-            f'd="M{_n(cx)} {_n(cy - r)}V{_n(cy + r)}M{_n(cx - r)} {_n(cy)}H{_n(cx + r)}"/>')
-
-
-def slab_svg(level, owner, preview=None, cell=64, label='', cls='slab', geo=None):
-    """One rock as inline SVG, drawn the way the game's board renderer draws it."""
+def slab_svg(level, owner, symbols, preview=None, cell=64, label='', cls='slab', geo=None):
+    """One rock as inline SVG, drawn the way the game's board renderer draws it. `symbols` is the element
+    symbol of each colony, by colony index."""
     g = geo or geometry()
     W, H = level['width'], level['height']
     off, pad, rad = g['slabPad'], cell * g['inset'], cell * g['radius']
@@ -205,7 +195,9 @@ def slab_svg(level, owner, preview=None, cell=64, label='', cls='slab', geo=None
             continue
         out.append(rect(f'f-{SPECIES[k]}', X(i) + pad, Y(i) + pad, tile, tile, rad))
         if i not in level['colonies'][k]['seeds']:
-            out.append(_glyph(k, X(i) + cell / 2, Y(i) + cell / 2, cell * g['glyph'], f'{SPECIES[k]}-deep'))
+            size = cell * (g['symbolWide'] if len(symbols[k]) > 1 else g['symbol'])
+            out.append(f'<text class="f-{SPECIES[k]}-deep numeral" x="{_n(X(i) + cell / 2)}" '
+                       f'y="{_n(Y(i) + cell / 2 + size * .35)}" font-size="{_n(size)}" text-anchor="middle">{symbols[k]}</text>')
 
     # next-ring preview
     if preview is not None:

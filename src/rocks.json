@@ -1,9 +1,22 @@
 {
- "_comment": "Vendored from the app repo (web/pack.json) by build.py --sync. Do not edit by hand.",
- "demo": [
+ "_comment": "Vendored from the app repo (web/compound-pack.json) by build.py --sync. Do not edit by hand.",
+ "rocks": [
   {
-   "number": 1,
-   "name": "First ring",
+   "name": "Acetic acid",
+   "formula": "C₂H₄O₂",
+   "recipe": "2 carbon, 4 hydrogen and 2 oxygen",
+   "note": "The sour in vinegar.",
+   "symbols": [
+    "C",
+    "O",
+    "H"
+   ],
+   "elements": [
+    "Carbon",
+    "Oxygen",
+    "Hydrogen"
+   ],
+   "opening": "Acetic acid needs 2 carbon, 4 hydrogen and 2 oxygen. Tap a colony.",
    "level": {
     "colonies": [
      {
@@ -11,7 +24,14 @@
       "seeds": [
        0
       ],
-      "target": 5
+      "target": 2
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       6
+      ],
+      "target": 2
      },
      {
       "reach": "edge",
@@ -22,85 +42,111 @@
      }
     ],
     "height": 3,
-    "id": "c1",
-    "walls": [],
+    "id": "m1",
+    "walls": [
+     3
+    ],
     "width": 3
    },
    "solution": [
     0,
     1,
-    0,
-    0
+    2
    ],
-   "hash": "8d663ed1f9d60669"
+   "hash": "5da80018735c4e8b"
   },
   {
-   "number": 2,
-   "name": "All or nothing",
+   "name": "Propane",
+   "formula": "C₃H₈",
+   "recipe": "3 carbon and 8 hydrogen",
+   "note": "Camping-stove gas.",
+   "symbols": [
+    "C",
+    "H"
+   ],
+   "elements": [
+    "Carbon",
+    "Hydrogen"
+   ],
+   "opening": "A ring is all or nothing. Hold a colony to see its ring.",
    "level": {
     "colonies": [
      {
       "reach": "edge",
       "seeds": [
-       0
+       2
       ],
-      "target": 6
+      "target": 3
      },
-     {
-      "reach": "edge",
-      "seeds": [
-       5
-      ],
-      "target": 6
-     }
-    ],
-    "height": 3,
-    "id": "c2",
-    "walls": [],
-    "width": 4
-   },
-   "solution": [
-    0,
-    0,
-    1,
-    0,
-    1,
-    1
-   ],
-   "hash": "67a2cc5840c40ac5"
-  },
-  {
-   "number": 3,
-   "name": "Three on a slab",
-   "level": {
-    "colonies": [
      {
       "reach": "edge",
       "seeds": [
        7
       ],
-      "target": 4
-     },
-     {
-      "reach": "edge",
-      "seeds": [
-       0
-      ],
-      "target": 4
-     },
-     {
-      "reach": "edge",
-      "seeds": [
-       10
-      ],
-      "target": 7
+      "target": 8
      }
     ],
-    "height": 4,
-    "id": "c3",
+    "height": 3,
+    "id": "m2",
     "walls": [
-     8
+     5
     ],
+    "width": 4
+   },
+   "solution": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1
+   ],
+   "hash": "45622547ec29212b"
+  },
+  {
+   "name": "Lactic acid",
+   "formula": "C₃H₆O₃",
+   "recipe": "3 carbon, 6 hydrogen and 3 oxygen",
+   "note": "The tang in yogurt.",
+   "symbols": [
+    "C",
+    "O",
+    "H"
+   ],
+   "elements": [
+    "Carbon",
+    "Oxygen",
+    "Hydrogen"
+   ],
+   "opening": "Colonies block each other. First to grow takes the cell.",
+   "level": {
+    "colonies": [
+     {
+      "reach": "edge",
+      "seeds": [
+       11
+      ],
+      "target": 3
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       2
+      ],
+      "target": 3
+     },
+     {
+      "reach": "edge",
+      "seeds": [
+       1
+      ],
+      "target": 6
+     }
+    ],
+    "height": 3,
+    "id": "m3",
+    "walls": [],
     "width": 4
    },
    "solution": [
@@ -108,81 +154,9 @@
     1,
     2,
     2,
-    1,
     2
    ],
-   "hash": "b96bbe262289812b"
+   "hash": "475364fadc38b1da"
   }
- ],
- "hero": {
-  "number": 13,
-  "name": "Tall face",
-  "level": {
-   "colonies": [
-    {
-     "reach": "edge",
-     "seeds": [
-      13,
-      35
-     ],
-     "target": 7
-    },
-    {
-     "reach": "edge",
-     "seeds": [
-      38
-     ],
-     "target": 6
-    },
-    {
-     "reach": "edge",
-     "seeds": [
-      14
-     ],
-     "target": 18
-    },
-    {
-     "reach": "edge",
-     "seeds": [
-      0
-     ],
-     "target": 3
-    },
-    {
-     "reach": "corner",
-     "seeds": [
-      12
-     ],
-     "target": 3
-    }
-   ],
-   "height": 7,
-   "id": "c13",
-   "walls": [
-    3,
-    11,
-    15,
-    16,
-    25
-   ],
-   "width": 6
-  },
-  "solution": [
-   0,
-   2,
-   2,
-   3,
-   2,
-   1,
-   2,
-   1,
-   1,
-   2,
-   4,
-   4
-  ],
-  "hash": "c8f536af33845316",
-  "taps": 5,
-  "held": 1
- }
+ ]
 }

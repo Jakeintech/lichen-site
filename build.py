@@ -10,7 +10,7 @@ Edit, then rebuild:
     site.json            names, URLs, the support address, the unlock price (one place), screenshots
     src/pages/*.html     page copy
     src/site.css         styles; colours come from design/tokens.json and are never typed there
-    src/demo/ui.js       the embedded demo (engine.js is a verbatim copy of the app's web twin)
+    src/demo/ui.js       the embedded demo (engine.js is a verbatim copy of the app's web twin; the rules did not change)
 
 Slots that fill themselves once the file exists (then rebuild):
     assets/hero.mp4 + assets/hero-poster.jpg    the hero loop replaces the drawn slab
@@ -31,11 +31,14 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import rock  # noqa: E402
 
 APP_REPO = ROOT.parent / 'Lichen'
-# Rock names as the game shows them (Narration.levelNames, mirrored in the web twin).
-ROCK_NAMES = ['First ring', 'All or nothing', 'Three on a slab', 'Pebble', 'Open ground', 'Crowded', 'Narrow shelf',
-              'Two patches', 'Split stone', 'Diamond', 'Creeping crust', 'Five species', 'Tall face', 'Thicket', 'Old growth']
-DEMO_ROCKS = [1, 2, 3]           # field guide rocks playable on the page
-HERO = {'rock': 13, 'taps': 5, 'held': 1}   # the drawn hero slab: rock, taps of its reference solution, colony held
+# The status line a rock shows after its first tap, where the game has one (Narration, in the app).
+# The line before the first tap is each rock's own `opening` in the pack.
+SECOND_LINE = {'m1': 'It spread into every empty cell it touched. Fill each count exactly.',
+               'm2': 'Ring too big? Grow the other colony first.'}
+AT_REST = 'Hold to preview. Let go to grow.'
+# Drawn pictures: which rock (index into the pack), how many taps of its reference solution, which colony is held.
+HERO = {'rock': 2, 'taps': 3, 'held': 2}
+LOST = {'rock': 0, 'taps': 2}
 PAGES = ['index', 'support', 'press', 'privacy-policy', 'terms-of-service', '404']
 FONTS = [('BricolageGrotesque-Bold', 700), ('BricolageGrotesque-ExtraBold', 800)]
 SYSTEM_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
@@ -58,24 +61,17 @@ def exists(path):
 # ---- sync from the app repo -------------------------------------------------------------------
 
 def sync():
-    """Copies the design tokens, the web twin's engine, the rocks used here and the store description.
-    Reads one field of listing.json and nothing else from it: its review contact block stays private."""
+    """Copies the design tokens, the web twin's engine and the three compound rocks from the app repo."""
     if not APP_REPO.is_dir():
         raise SystemExit(f'--sync needs the app repo at {APP_REPO}')
     (ROOT / 'design' / 'tokens.json').write_bytes((APP_REPO / 'design-system/project/tokens.json').read_bytes())
     (ROOT / 'src/demo/engine.js').write_bytes((APP_REPO / 'web/src/engine.js').read_bytes())
-    campaign = json.loads((APP_REPO / 'web/pack.json').read_text())['campaign']
-
-    def entry(n):
-        e = campaign[n - 1]
-        return {'number': n, 'name': ROCK_NAMES[n - 1], 'level': e['level'], 'solution': e['solution'], 'hash': e['hash']}
-    rocks = {'_comment': 'Vendored from the app repo (web/pack.json) by build.py --sync. Do not edit by hand.',
-             'demo': [entry(n) for n in DEMO_ROCKS],
-             'hero': dict(entry(HERO['rock']), taps=HERO['taps'], held=HERO['held'])}
-    write('src/rocks.json', json.dumps(rocks, indent=1) + '\n')
-    listing = json.loads((APP_REPO / 'appstore/listing.json').read_text())
-    write('src/store-description.txt', listing['versionLocalization']['en-US']['description'].strip() + '\n')
-    print('synced tokens, engine, rocks and store description from', APP_REPO)
+    pack = json.loads((APP_REPO / 'web/compound-pack.json').read_text())
+    keys = ('name', 'formula', 'recipe', 'note', 'symbols', 'elements', 'opening', 'level', 'solution', 'hash')
+    rocks = {'_comment': 'Vendored from the app repo (web/compound-pack.json) by build.py --sync. Do not edit by hand.',
+             'rocks': [{k: e[k] for k in keys} for e in pack]}
+    write('src/rocks.json', json.dumps(rocks, indent=1, ensure_ascii=False) + '\n')
+    print('synced tokens, engine and compound rocks from', APP_REPO)
 
 
 # ---- CSS --------------------------------------------------------------------------------------
@@ -133,22 +129,13 @@ def esc(s):
     return html.escape(str(s), quote=True)
 
 
-GLYPHS = [  # the six species glyphs at 12px, as in the game's colony chips
-    '<circle cx="6" cy="6" r="3.2" class="f-{d}"/>',
-    '<circle cx="6" cy="6" r="3.4" fill="none" stroke-width="2" class="s-{d}"/>',
-    '<path d="M6 1.8 10.6 10H1.4Z" class="f-{d}"/>',
-    '<rect x="2.4" y="2.4" width="7.2" height="7.2" class="f-{d}"/>',
-    '<path d="M6 1 11 6 6 11 1 6Z" class="f-{d}"/>',
-    '<path d="M6 1.5v9M1.5 6h9" fill="none" stroke-width="2.4" class="s-{d}"/>',
-]
-
-
-def swatch(k):
-    """A species swatch: body colour with the species glyph in its deep tone."""
+def swatch(k, symbol):
+    """An element swatch: the colony colour with the element's symbol in its deep tone, as on a colony chip."""
     sp = rock.SPECIES[k]
-    glyph = GLYPHS[k].format(d=f'{sp}-deep')
-    return (f'<svg class="swatch" viewBox="0 0 20 20" width="28" height="28" aria-hidden="true">'
-            f'<rect width="20" height="20" rx="6" class="f-{sp}"/><g transform="translate(4 4)">{glyph}</g></svg>')
+    size = 9.5 if len(symbol) > 1 else 11.5
+    return (f'<svg class="swatch" viewBox="0 0 20 20" width="32" height="32" aria-hidden="true">'
+            f'<rect width="20" height="20" rx="6" class="f-{sp}"/><text class="f-{sp}-deep numeral" x="10" '
+            f'y="{rock._n(10 + size * .35)}" font-size="{size}" text-anchor="middle">{symbol}</text></svg>')
 
 
 def icon_svg(tokens, size=None, standalone=False):
@@ -187,14 +174,18 @@ def icon_svg(tokens, size=None, standalone=False):
 
 # ---- page pieces ------------------------------------------------------------------------------
 
+def held_text(e, held):
+    return f"{e['elements'][held]} is held and its next ring is drawn with dashed outlines."
+
+
 def hero_visual(rocks, geo):
-    e = rocks['hero']
-    owner = rock.play(e['level'], e['solution'][:e['taps']])
-    line, over = rock.preview_line(e['level'], owner, e['held'])
-    label = (f"Rock {e['number']} of the field guide, {e['name']}, part grown. {rock.NAMES[e['held']]} is held "
-             'and its next ring is drawn with dashed outlines.')
-    slab = rock.slab_svg(e['level'], owner, preview=e['held'], cell=64, label=esc(label), geo=geo)
-    drawn = (f'<figure class="hero-rock">{slab}'
+    e = rocks[HERO['rock']]
+    owner = rock.play(e['level'], e['solution'][:HERO['taps']])
+    line, over = rock.preview_line(e, owner, HERO['held'])
+    label = f"{e['name']}, part made. Each grown cell carries its element's symbol. {held_text(e, HERO['held'])}"
+    slab = rock.slab_svg(e['level'], owner, e['symbols'], preview=HERO['held'], cell=64, label=esc(label), geo=geo)
+    drawn = (f'<figure class="hero-rock"><div class="rock-head"><p class="formula">{esc(e["formula"])}</p>'
+             f'<p class="rock-name">{esc(e["name"])}</p></div>{slab}'
              f'<figcaption class="status{" over" if over else ""}">{esc(line)}</figcaption></figure>')
     slot = ('<!-- HERO LOOP SLOT. Add assets/hero.mp4 and assets/hero-poster.jpg, run python3 build.py, and a muted,\n'
             '     autoplaying, playsinline video element with that poster replaces the drawn slab below. Until both files\n'
@@ -203,7 +194,7 @@ def hero_visual(rocks, geo):
         w, h = jpeg_size('assets/hero-poster.jpg')
         return (slot + '<figure class="hero-rock"><video class="hero-loop" autoplay muted loop playsinline preload="metadata" '
                 f'poster="assets/hero-poster.jpg" width="{w}" height="{h}" '
-                'aria-label="Lichen being played: colonies spread one ring at a time until the rock is covered.">'
+                'aria-label="Lichen being played: colonies gather atoms one ring at a time until the compound is made.">'
                 '<source src="assets/hero.mp4" type="video/mp4"></video></figure>\n'
                 '<script>if(matchMedia("(prefers-reduced-motion: reduce)").matches){var v=document.querySelector(".hero-loop");'
                 'v.removeAttribute("autoplay");v.pause();v.controls=true}</script>')
@@ -211,25 +202,37 @@ def hero_visual(rocks, geo):
 
 
 def steps(rocks, geo):
-    """How it grows, told on rock 2 with the status lines the game itself would show."""
-    e = rocks['demo'][1]
+    """How it works: rock 1 at its start, then rock 2 before and after a neighbour grows. Every caption is the
+    status line the game shows in that state."""
+    first, second = rocks[0], rocks[1]
     told = [
-        (0, 'Tap a colony',
-         'It spreads one ring into every empty cell it touches. The number on its seed drops by the cells it took.'),
-        (2, 'End at exactly its number',
-         'A ring is all or nothing. Here Sulphur needs 1 cell and its next ring holds 3, so growing now would overgrow it.'),
-        (3, 'Let a neighbour go first',
-         'Colonies block each other. Rust grows one ring and takes two of those cells. Sulphur\'s ring is now 1 cell, and it fits.'),
+        (first, 0, None, first['opening'], False, 'The formula sets the counts',
+         f"{first['name']} is {first['formula']}. Each colony gathers one element, and its badge shows the cells still to fill."),
+        (second, 0, 0, None, None, 'A ring is all or nothing',
+         'Tap a colony and it takes every empty cell it touches. Here carbon would take one too many.'),
+        (second, 1, 0, None, None, 'Grow a neighbour first',
+         'Hydrogen grows and takes two of those cells. Now carbon\'s ring fits.'),
     ]
     out = []
-    for i, (taps, title, body) in enumerate(told, 1):
+    widest = max(e['level']['width'] for e, *_ in told) * 64 + 2 * geo['slabPad']
+    for i, (e, taps, held, line, over, title, body) in enumerate(told, 1):
         owner = rock.play(e['level'], e['solution'][:taps])
-        line, over = rock.preview_line(e['level'], owner, 0)
-        label = f"Rock {e['number']}, {e['name']}, after {taps} taps, with Sulphur held. {line}"
-        slab = rock.slab_svg(e['level'], owner, preview=0, cell=64, label=esc(label), geo=geo)
-        out.append(f'<li class="step">{slab}<p class="status{" over" if over else ""}">{esc(line)}</p>'
+        if held is not None:
+            line, over = rock.preview_line(e, owner, held)
+        label = f"{e['name']} after {taps} tap{'' if taps == 1 else 's'}. " + (held_text(e, held) if held is not None else 'No colony is held.')
+        slab = rock.slab_svg(e['level'], owner, e['symbols'], preview=held, cell=64, label=esc(label), geo=geo)
+        share = (e['level']['width'] * 64 + 2 * geo['slabPad']) / widest * 100      # one cell size across the three pictures
+        out.append(f'<li class="step"><div class="step-rock" style="--share:{share:.1f}%">{slab}</div>'
+                   f'<p class="status{" over" if over else ""}">{esc(line)}</p>'
                    f'<h3><span class="count" aria-hidden="true">{i}</span>{esc(title)}</h3><p>{esc(body)}</p></li>')
     return '<ol class="steps">' + ''.join(out) + '</ol>'
+
+
+def lost_slab(rocks, geo):
+    e = rocks[LOST['rock']]
+    owner = rock.play(e['level'], e['solution'][:LOST['taps']])
+    return rock.slab_svg(e['level'], owner, e['symbols'], cell=64, geo=geo,
+                         label=esc(f"{e['name']}, part made, with one cell of bare rock."))
 
 
 def screens(cfg):
@@ -251,19 +254,6 @@ def press_slot(title, kind, path, link_text):
             f'<h3>{esc(title)}</h3><p>{esc(kind)}</p><p>{state}</p></li>')
 
 
-def store_description_html():
-    """The App Store description as paragraphs; lines in capitals are its own subheadings."""
-    out = []
-    for block in read('src/store-description.txt').strip().split('\n\n'):
-        lines = block.split('\n')
-        if lines[0].isupper():
-            out.append(f'<p><strong>{esc(lines[0].capitalize())}</strong></p>')
-            lines = lines[1:]
-        if lines:
-            out.append('<p>' + '<br>'.join(esc(l) for l in lines) + '</p>')
-    return '\n'.join(out)
-
-
 def json_ld(cfg, description):
     data = {
         '@context': 'https://schema.org', '@type': 'VideoGame',
@@ -276,8 +266,8 @@ def json_ld(cfg, description):
         'publisher': {'@type': 'Organization', 'name': cfg['developer_name']},
         'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD', 'category': 'free',
                    'description': (f"Free to download. One optional in-app purchase, {cfg['unlock_name']}, bought once, "
-                                   'adds field guide rocks 16 to 60, the Daily archive, and Steady and Thorny wild rocks. '
-                                   'No ads and no subscription.')},
+                                   'adds compounds 16 to 60 of the field guide, the Daily archive, and Steady and Thorny '
+                                   'wild compounds. No ads and no subscription.')},
     }
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
@@ -288,7 +278,7 @@ def layout(name, meta, body, cfg, tokens):
     light, dark = rock.colours(tokens, 'light'), rock.colours(tokens, 'dark')
     canonical = cfg['site_url'] + ('' if name == 'index' else f'{name}.html')
     card = cfg['site_url'] + 'assets/og-card.png'
-    card_alt = 'A slab of rock with colonies of lichen part grown across it, beside the name Lichen.'
+    card_alt = 'The name Lichen beside a rock where colonies marked C, O and H are part way to making lactic acid.'
     title, desc = esc(meta['title']), esc(meta['description'])
     font = next(f'{n}.{ext}' for n, _ in FONTS[::-1] for ext in ('woff2', 'ttf') if exists(f'assets/fonts/{n}.{ext}'))
     font_type = 'font/woff2' if font.endswith('woff2') else 'font/ttf'
@@ -336,7 +326,7 @@ def layout(name, meta, body, cfg, tokens):
     mail = esc(cfg['support_email'])
     foot = (
         '</main>\n<footer class="site-foot"><div class="wrap">\n'
-        f'<p class="foot-brand">{esc(cfg["app_name"])}<span>One ring at a time.</span></p>\n'
+        f'<p class="foot-brand">{esc(cfg["app_name"])}<span>{esc(cfg["tagline"])}</span></p>\n'
         f'<nav class="foot-nav" aria-label="Pages">{nav(home, "Home", "index")}{nav(base + "support.html", "Support", "support")}'
         f'{nav(base + "press.html", "Press", "press")}{nav(base + "privacy-policy.html", "Privacy Policy", "privacy-policy")}'
         f'{nav(base + "terms-of-service.html", "Terms of Service", "terms-of-service")}</nav>\n'
@@ -375,14 +365,17 @@ def build():
     cfg = json.loads(read('site.json'))
     tokens = rock.load_tokens()
     geo = rock.geometry(tokens)
-    rocks = json.loads(read('src/rocks.json'))
-    rock.self_check(rocks['demo'] + [rocks['hero']])
+    rocks = json.loads(read('src/rocks.json'))['rocks']
+    rock.self_check(rocks)      # every reference solution must replay to the hash exported by the Swift engine
 
     write('assets/site.css', tokens_css(tokens) + read('src/site.css'))
-    demo = [{'name': e['name'], 'level': e['level']} for e in rocks['demo']]
+    demo = [{'name': e['name'], 'formula': e['formula'], 'note': e['note'], 'symbols': e['symbols'], 'elements': e['elements'],
+             'lines': [e['opening']] + ([SECOND_LINE[e['level']['id']]] if e['level']['id'] in SECOND_LINE else []),
+             'level': e['level']} for e in rocks]
     write('assets/demo.js', read('src/demo/engine.js')
           + f'const LICHEN_ROCKS = {json.dumps(demo, separators=(",", ":"))};\n'
-          + f'const LICHEN_GEO = {json.dumps(geo, separators=(",", ":"))};\n' + read('src/demo/ui.js'))
+          + f'const LICHEN_GEO = {json.dumps(geo, separators=(",", ":"))};\n'
+          + f'const LICHEN_AT_REST = {json.dumps(AT_REST)};\n' + read('src/demo/ui.js'))
     write('assets/favicon.svg', icon_svg(tokens, standalone=True))
 
     price = cfg['unlock_price']
@@ -398,18 +391,18 @@ def build():
         'store_cta': ('<!-- AT RELEASE: replace this paragraph with Apple\'s official App Store badge, unaltered, linked to\n'
                       f'     https://apps.apple.com/app/id{cfg["app_store_id"]} -->\n'
                       '<p class="soon">Coming soon to the App Store</p>'),
-        'store_description': store_description_html(),
         'press_slots': '<ul class="slots">' + ''.join([
             press_slot('App icon', 'PNG, 1024 by 1024', 'assets/press/lichen-icon-1024.png', 'Download the icon'),
             press_slot('Screenshots', 'ZIP of PNGs, iPhone and iPad', 'assets/press/lichen-screenshots.zip', 'Download the screenshots'),
             press_slot('Preview video', 'MP4', 'assets/press/lichen-preview.mp4', 'Download the preview video'),
         ]) + '</ul>',
-        'demo_count': str(len(demo)), 'home': cfg['base_path'],
-        'lost_slab': rock.slab_svg({'width': 2, 'height': 2, 'walls': [0, 1, 2, 3], 'colonies': []}, [rock.WALL] * 4,
-                                   cell=64, label='Four cells of bare rock.', geo=geo),
+        'demo_count': str(len(demo)), 'home': cfg['base_path'], 'lost_slab': lost_slab(rocks, geo),
+        'tagline': esc(cfg['tagline']), 'at_rest': esc(AT_REST),
+        'first_formula': esc(rocks[0]['formula']), 'first_name': esc(rocks[0]['name']),
+        'made_example': esc(rock.made_line(rocks[0])),
     }
-    for i in range(6):
-        ctx[f'swatch_{i}'] = swatch(i)
+    for i, symbol in enumerate(['C', 'H', 'O', 'N', 'S', 'Cu']):
+        ctx[f'swatch_{i}'] = swatch(i, symbol)
     for name in PAGES:
         render(name, ctx, cfg, tokens)
 

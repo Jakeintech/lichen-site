@@ -2,6 +2,7 @@
   "_comment": "Everything a person might need to change before publishing. Edit, then run: python3 build.py. No personal contact details belong in this file or anywhere in this repo.",
   "app_name": "Lichen",
   "store_name": "Lichen: Daily Logic Puzzle",
+  "tagline": "Gather the atoms. Make the compound.",
   "developer_name": "Denvered",
   "support_email": "support@denvered.com",
   "github_user": "jakeintech",
@@ -13,25 +14,25 @@
   "copyright_year": 2026,
   "last_updated": "2026-11-19",
   "unlock_name": "Lichen Unlocked",
-  "_comment_price": "The only place the price lives. null means the pages say 'one purchase' and name no price. Once the price is confirmed set it to a display string, for example \"$3.99\", and rebuild.",
-  "unlock_price": null,
+  "_comment_price": "The only place the price lives. Change it here and rebuild. null makes the pages say 'one purchase' and name no price.",
+  "unlock_price": "$4.99",
   "requires": "iOS 18 or iPadOS 18, or later",
-  "_comment_screens": "Three screenshots. Replace the PNGs in place (any size; the build reads width and height from the files) and update alt and caption to match what the new pictures show.",
+  "_comment_screens": "Three screenshots, in this order: the first rock at its start, a rock part made with a ring previewed, a compound made. Replace the PNGs in place (any size; the build reads width and height from the files). The alt text and captions below are written to stay true for any screenshots of those three moments; tighten them once the final pictures are in.",
   "screens": [
     {
       "file": "assets/screens/01.png",
-      "alt": "A five by five rock, part grown. Sulphur, Rust and Sage are finished and show checks. Slate is held: its next ring is drawn as two cells with dashed outlines, and the status line reads: Slate takes 2 of the 5 it needs.",
-      "caption": "Hold a colony to see its next ring. The status line does the arithmetic."
+      "alt": "The first rock, acetic acid, before any tap. Each colony's badge shows the cells it still has to fill.",
+      "caption": "The start. Each badge is the cells a colony still needs."
     },
     {
       "file": "assets/screens/02.png",
-      "alt": "A four by three rock. Sulphur is held, and its next ring of three cells is drawn in red. The status line reads: Sulphur would take 3 but needs only 1.",
-      "caption": "A ring that is too big shows in red before you commit."
+      "alt": "A rock part made. One colony is held and its next ring is drawn with dashed outlines.",
+      "caption": "Hold a colony to preview its ring."
     },
     {
       "file": "assets/screens/03.png",
-      "alt": "The same five by five rock, fully covered. Every badge shows a check. The status line reads: Rock covered in 10 taps, no undos.",
-      "caption": "Rock covered. Every colony ends at exactly its number."
+      "alt": "A rock fully covered. Every badge shows a check and the line under the rock says the compound is made.",
+      "caption": "Every count filled. The compound is made."
     }
   ]
 }
