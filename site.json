@@ -1,39 +1,32 @@
 {
   "_comment": "Everything a person might need to change before publishing. Edit, then run: python3 build.py. No personal contact details belong in this file or anywhere in this repo.",
-
   "app_name": "Lichen",
   "store_name": "Lichen: Daily Logic Puzzle",
   "developer_name": "Denvered",
   "support_email": "support@denvered.com",
-
   "github_user": "jakeintech",
   "repo_name": "lichen-site",
   "site_url": "https://jakeintech.github.io/lichen-site/",
   "base_path": "/lichen-site/",
-
   "_comment_store": "Not released yet. app_store_id is for the Smart App Banner and the App Store badge link; both are HTML comments in the built pages until release (search the pages for 'AT RELEASE').",
   "app_store_id": "6837024404",
-
   "copyright_year": 2026,
   "last_updated": "2026-11-19",
-
   "unlock_name": "Lichen Unlocked",
   "_comment_price": "The only place the price lives. null means the pages say 'one purchase' and name no price. Once the price is confirmed set it to a display string, for example \"$3.99\", and rebuild.",
   "unlock_price": null,
-
   "requires": "iOS 18 or iPadOS 18, or later",
-
   "_comment_screens": "Three screenshots. Replace the PNGs in place (any size; the build reads width and height from the files) and update alt and caption to match what the new pictures show.",
   "screens": [
     {
       "file": "assets/screens/01.png",
-      "alt": "A five by five rock, part grown. Sulphur and Rust are finished and show checks. Sage needs 3 more cells and Slate needs 5. Three cells of bare rock carry four pebbles each.",
-      "caption": "Each number is how many cells a colony still needs."
+      "alt": "A five by five rock, part grown. Sulphur, Rust and Sage are finished and show checks. Slate is held: its next ring is drawn as two cells with dashed outlines, and the status line reads: Slate takes 2 of the 5 it needs.",
+      "caption": "Hold a colony to see its next ring. The status line does the arithmetic."
     },
     {
       "file": "assets/screens/02.png",
-      "alt": "A four by three rock. Sulphur is held, and its next ring is drawn as two cells with dashed outlines. The status line reads: Sulphur takes 2 of the 3 it needs.",
-      "caption": "Hold a colony to see its next ring. The status line does the arithmetic."
+      "alt": "A four by three rock. Sulphur is held, and its next ring of three cells is drawn in red. The status line reads: Sulphur would take 3 but needs only 1.",
+      "caption": "A ring that is too big shows in red before you commit."
     },
     {
       "file": "assets/screens/03.png",
