@@ -1,14 +1,14 @@
 <!--meta
-title: Lichen: gather the atoms, make the compound
-description: A logic puzzle for iPhone and iPad. Each rock is a compound and each colony gathers one element. Fill every count exactly to make it. Coming soon to the App Store.
+title: Lichen: bond the atoms, find the molecule
+description: A logic puzzle for iPhone and iPad. Every board is a real molecule, and each atom shows how many bonds it needs. Play the first boards here. Coming soon to the App Store.
 -->
 <section class="hero wrap">
   <div class="hero-copy">
     <p class="eyebrow">A logic puzzle for iPhone and iPad</p>
-    <h1><span>Gather the atoms.</span> <span>Make the compound.</span></h1>
-    <p class="lede">Lichen lives on bare rock and makes chemistry. Each rock is a compound. Each colony gathers one element, and the formula says how many cells it must fill.</p>
+    <h1><span>Bond the atoms.</span> <span>Find the molecule.</span></h1>
+    <p class="lede">Every board in Lichen is a real molecule. Each atom shows how many bonds it needs: hydrogen 1, oxygen 2, nitrogen 3, carbon 4. Draw single, double or triple bonds along the rows and columns until every atom is in one molecule.</p>
     <div class="cta">
-      <a class="primary" href="#play">Make three compounds</a>
+      <a class="primary" href="#play">Play {{demo_count}} boards here</a>
       {{store_cta}}
     </div>
     <p class="note">Free to download. No ads, no subscription, no accounts, no timers.</p>
@@ -18,8 +18,8 @@ description: A logic puzzle for iPhone and iPad. Each rock is a compound and eac
 
 <section class="section wrap" aria-labelledby="screens-title">
   <header class="section-head">
-    <p class="eyebrow">On the rock</p>
-    <h2 id="screens-title">One rock, one compound</h2>
+    <p class="eyebrow">On the board</p>
+    <h2 id="screens-title">Every answer is a real molecule</h2>
   </header>
   {{screens}}
 </section>
@@ -28,6 +28,7 @@ description: A logic puzzle for iPhone and iPad. Each rock is a compound and eac
   <header class="section-head">
     <p class="eyebrow">The rules</p>
     <h2 id="how-title">How it works</h2>
+    <p>It is the bridges family of puzzles, with one change that changes everything: the numbers are not arbitrary. They are what each atom can hold.</p>
   </header>
   {{steps}}
 </section>
@@ -35,28 +36,33 @@ description: A logic puzzle for iPhone and iPad. Each rock is a compound and eac
 <section class="section wrap play" id="play" aria-labelledby="play-title">
   <header class="section-head">
     <p class="eyebrow">Playable here</p>
-    <h2 id="play-title">Make three compounds</h2>
-    <p>{{at_rest}}</p>
+    <h2 id="play-title">The first {{demo_count}} boards</h2>
+    <p>{{at_rest}} Drag over the same pair again for a double bond, and again for a triple. You can also press the line between two atoms, or move to an atom with the keyboard and pick a neighbour from its own list.</p>
   </header>
   <div class="play-col">
   <div class="demo" id="demo">
     <div class="bar">
-      <div class="where"><p class="formula" data-el="eyebrow">{{first_formula}} · 1 of {{demo_count}}</p><h3 data-el="name">{{first_name}}</h3></div>
+      <div class="where"><p class="formula" data-el="eyebrow">{{first_eyebrow}} &#183; 1 of {{demo_count}}</p><h3 data-el="name">{{first_title}}</h3></div>
       <button class="quiet" type="button" data-el="sound" aria-pressed="false">Sound off</button>
     </div>
-    <div class="stage" data-el="stage"><canvas data-el="board" role="img" aria-label="The rock. Use the colony buttons below it to grow each colony."></canvas></div>
-    <div class="legend" data-el="legend"></div>
+    <div class="stage" data-el="stage">
+      <div class="board" data-el="board">
+        <canvas data-el="canvas" aria-hidden="true"></canvas>
+        <div class="atoms" data-el="atoms" role="group" aria-label="Atoms"></div>
+      </div>
+    </div>
+    <p class="left" data-el="left"></p>
     <p class="status" data-el="status" aria-live="polite"></p>
     <div class="controls">
       <button class="quiet" type="button" data-el="undo">Undo</button>
       <button class="quiet" type="button" data-el="restart">Restart</button>
       <button class="quiet" type="button" data-el="hint">Hint</button>
-      <button class="primary" type="button" data-el="next" hidden>Next rock</button>
+      <button class="primary" type="button" data-el="next" hidden>Next board</button>
     </div>
-    <div class="tiles" data-el="tiles" role="group" aria-label="Rocks"></div>
-    <noscript><p class="status">The playable rocks need JavaScript. The pictures above show the same rules.</p></noscript>
+    <div class="tiles" data-el="tiles" role="group" aria-label="Boards"></div>
+    <noscript><p class="status">The playable boards need JavaScript. The pictures above show the same rules.</p></noscript>
   </div>
-  <p class="after-demo">The app's field guide has 60 compounds, and there is a new Daily compound every day.</p>
+  <p class="after-demo">These are the first boards of the app's field guide, which holds {{guide_count}}. There is a new Daily molecule every day.</p>
   </div>
 </section>
 
@@ -66,12 +72,12 @@ description: A logic puzzle for iPhone and iPad. Each rock is a compound and eac
     <h2 id="notes-title">In the app</h2>
   </header>
   <ul class="features">
-    <li class="feature">{{swatch_0}}<h3>Hold to preview</h3><p>See a ring before it grows. The line under the rock does the counting.</p></li>
-    <li class="feature">{{swatch_1}}<h3>Undo is free</h3><p>As often as you like. Hint shows a ring that works, or steps you back to where the rock can still be finished.</p></li>
-    <li class="feature">{{swatch_2}}<h3>A Daily compound</h3><p>The same rock for everyone, new at midnight UTC. Gentle early in the week, Thorny at the weekend.</p></li>
-    <li class="feature">{{swatch_3}}<h3>A periodic table that lights up</h3><p>Each compound you make lights the elements it used and joins your list.</p></li>
-    <li class="feature">{{swatch_4}}<h3>Real compounds</h3><p>Food, scents, the body's signals, the minerals lichen grows on. Each comes with one line about what it is.</p></li>
-    <li class="feature">{{swatch_5}}<h3>Readable without colour</h3><p>Every cell carries its element's symbol. Every colony is also a labelled button, so the game works with VoiceOver.</p></li>
+    <li class="feature">{{swatch_0}}<h3>One answer, never a guess</h3><p>Every board has exactly one answer and can be worked out without guessing. That is checked before a board is ever shown.</p></li>
+    <li class="feature">{{swatch_1}}<h3>Hints that explain</h3><p>A hint names the atom to look at and why it can only go one way, instead of playing the move for you. Undo is unlimited and there is no timer.</p></li>
+    <li class="feature">{{swatch_2}}<h3>A molecule every day</h3><p>A new Daily at your own midnight, free forever. The streak forgives a missed day, and the last seven are there to catch up on.</p></li>
+    <li class="feature">{{swatch_3}}<h3>Study by topic</h3><p>Ten topics, from hydrocarbons to amino acids, with a card for every molecule: formula, molar mass, bond counts, rings and functional groups. It is a puzzle with a chemistry subject, and it promises nothing about results.</p></li>
+    <li class="feature">{{swatch_4}}<h3>Chemistry you can check</h3><p>Every name, formula and structure comes from that molecule's PubChem record. {{molecule_count}} molecules to collect, from H&#8322; to the acid lichens make.</p></li>
+    <li class="feature">{{swatch_5}}<h3>Readable without colour</h3><p>Every atom carries its symbol and the bonds it still needs. Under VoiceOver each one reads out what it is, what it needs and what it is bonded to, with one action per neighbour.</p></li>
   </ul>
 </section>
 
@@ -89,23 +95,27 @@ description: A logic puzzle for iPhone and iPad. Each rock is a compound and eac
   <header class="section-head">
     <p class="eyebrow">One purchase</p>
     <h2 id="purchase-title">Free to start, bought once</h2>
-    <p>One purchase, {{unlock_name}}, opens the rest.{{unlock_price_note}} No subscription.</p>
+    <p>One purchase, {{unlock_name}}, opens the rest.{{unlock_price_note}} No subscription. Family Sharing is on.</p>
   </header>
   <div class="tiers">
     <div class="tier">
       <h3>Free</h3>
       <ul>
-        <li>The first 15 compounds of the field guide</li>
-        <li>Today's Daily compound</li>
-        <li>Gentle wild compounds</li>
+        <li>The Daily, and the last 7 days</li>
+        <li>Field guide boards 1 to 15</li>
+        <li>Gentle wild boards</li>
+        <li>3 molecules in every Study topic</li>
+        <li>Every study card and every hint</li>
       </ul>
     </div>
     <div class="tier">
       <h3>{{unlock_name}}</h3>
       <ul>
-        <li>Compounds 16 to 60</li>
-        <li>The Daily archive</li>
-        <li>Steady and Thorny wild compounds</li>
+        <li>Field guide boards 16 to {{guide_count}}</li>
+        <li>The full Daily archive</li>
+        <li>Steady and Thorny wild boards</li>
+        <li>All of Study</li>
+        <li>Keepsake plates</li>
       </ul>
     </div>
   </div>
@@ -113,6 +123,6 @@ description: A logic puzzle for iPhone and iPad. Each rock is a compound and eac
 
 <section class="section wrap closing" aria-labelledby="soon-title">
   <h2 id="soon-title">Coming soon to the App Store</h2>
-  <p>Lichen is not out yet. The App Store link will be here when it is. Questions: {{mailto}}.</p>
+  <p>Lichen is not out yet. The App Store link will be here when it is. Until then the {{demo_count}} boards above are the game itself, rules and all. Questions: {{mailto}}.</p>
 </section>
 <script src="assets/demo.js" defer></script>

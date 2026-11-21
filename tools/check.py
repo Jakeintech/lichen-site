@@ -32,7 +32,7 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
-import rock  # noqa: E402
+import board  # noqa: E402
 
 CFG = json.loads((ROOT / 'site.json').read_text())
 PAGES = ['index.html', 'support.html', 'press.html', 'privacy-policy.html', 'terms-of-service.html', '404.html']
@@ -42,9 +42,6 @@ OUTBOUND_OK = {'www.apple.com', 'reportaproblem.apple.com', 'docs.github.com', u
 FORBIDDEN = re.compile(r'\b(brain\w*|IQ|memor(?:y|ies)|smarter|smartest|intelligen\w*|cognit\w*|educat\w*|teach\w*)\b', re.I)
 # Words the owner ruled out of every line a visitor can read, and the old colony names players no longer see.
 BANNED_COPY = re.compile(r'\b(generators?|solvers?|Sulphur|Rust|Slate|Plum|diamonds?)\b', re.I)
-# engine.js is a verbatim copy of the app's rules and names one of its functions with a banned word; the demo
-# script calls it. Those two identifiers are code, not copy, and are the only places the word may appear.
-CODE_ONLY = re.compile(r'Engine\.solver\(|^\s*solver\(level\) \{', re.M)
 EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+')
 TEXT_SUFFIXES = {'.html', '.css', '.js', '.json', '.py', '.txt', '.xml', '.svg', '.md', ''}
 
@@ -228,19 +225,16 @@ def check_copy(pages):
             if m:
                 fail(f'{name}: forbidden word {m.group(0)!r} in: {chunk.strip()[:70]!r}')
     # strings a visitor can meet inside the scripts and styles
-    for path in ('assets/demo.js', 'assets/site.css', 'src/demo/ui.js'):
+    for path in ('assets/demo.js', 'assets/site.css', 'src/demo/engine.js', 'src/demo/ui.js'):
         text = (ROOT / path).read_text()
         for m in re.finditer(r'[A-Za-z0-9.,)]!(?!=)', text):
             line = text.count('\n', 0, m.start()) + 1
             fail(f'{path}:{line}: exclamation mark after a word')
         for m in FORBIDDEN.finditer(text):
             fail(f'{path}: forbidden word {m.group(0)!r}')
-        code = len(CODE_ONLY.findall(text))
-        for m in re.finditer(r'generators?|solvers?', CODE_ONLY.sub('', text), re.I):
-            fail(f'{path}: {m.group(0)!r} outside the engine function name')
-        if code and path.startswith('assets/'):
-            notes.append(f'{path}: the engine function name appears {code} times as code (the verbatim rules file and the call to it); no line of text uses the word')
-    for path in ('site.json', 'src/rocks.json'):
+        for m in re.finditer(r'generators?|solvers?', text, re.I):
+            fail(f'{path}: {m.group(0)!r}')
+    for path in ('site.json', 'src/bonds.json'):
         for m in BANNED_COPY.finditer((ROOT / path).read_text()):
             fail(f'{path}: forbidden word {m.group(0)!r}')
     notes.append('copy: no exclamation marks and none of the forbidden words (claims, the two ruled-out words, old colony names) '
@@ -326,12 +320,14 @@ def luminance(hex_):
 
 
 def check_contrast():
-    tokens = rock.load_tokens()
+    tokens = board.load_tokens()
     pairs = [('ink', 'rock-000'), ('ink', 'rock-100'), ('ink-muted', 'rock-000'), ('ink-muted', 'rock-100'),
              ('on-moss', 'moss'), ('rock-100', 'ink'), ('signal-over', 'rock-000'), ('signal-over', 'rock-100'),
-             ('on-species', 'sage')]
+             ('ink', 'rock-200'),
+             ('on-species', 'sage'), ('on-species', 'rust'), ('on-species', 'slate'), ('on-species', 'sulphur'),
+             ('on-species', 'plum')]
     for theme in ('light', 'dark'):
-        col = rock.colours(tokens, theme)
+        col = board.colours(tokens, theme)
         row = []
         for fg, bg in pairs:
             a, b = sorted((luminance(col[fg]), luminance(col[bg])), reverse=True)
@@ -340,7 +336,22 @@ def check_contrast():
         notes.append(f'contrast, {theme}: ' + '; '.join(row))
 
 
+def check_parity():
+    """The JavaScript rules against the Swift engine, board by board. The demo does not ship without it."""
+    try:
+        run = subprocess.run(['node', 'tools/test-parity.js'], cwd=ROOT, capture_output=True, text=True)
+    except FileNotFoundError:
+        notes.append('parity: node is not on this machine, so tools/test-parity.js was not run')
+        return
+    line = run.stdout.strip().splitlines()[-1] if run.stdout.strip() else run.stderr.strip()[:200]
+    if run.returncode != 0:
+        fail(f'tools/test-parity.js: {line}')
+    else:
+        notes.append(line)
+
+
 def main():
+    check_parity()
     tmp, server, base = serve()
     try:
         pages = check_site(base)

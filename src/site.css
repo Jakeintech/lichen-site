@@ -31,7 +31,7 @@ button { font: inherit; color: inherit; }
 .primary { background: var(--moss); color: var(--on-moss); border: 0; padding: 10px 22px; font-weight: 700; }
 .quiet { background: none; border: 1.5px solid var(--rock-line); padding: 9px 14px; font-weight: 600; }
 .quiet:disabled { opacity: .4; cursor: default; }
-.primary:focus-visible, .quiet:focus-visible, .chip:focus-visible { border-radius: var(--radius-pill); }
+.primary:focus-visible, .quiet:focus-visible { border-radius: var(--radius-pill); }
 
 /* Header */
 .site-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); }
@@ -56,12 +56,13 @@ button { font: inherit; color: inherit; }
 .rock-name { font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 30px; letter-spacing: -.01em; }
 /* A formula is case-sensitive (Cu is not CU), so this line is shown as written, never uppercased. */
 .formula { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.hero-rock .slab { width: 100%; max-width: 420px; height: auto; }
+.hero-rock .slab { width: 100%; max-width: 440px; height: auto; }
 .hero-loop { display: block; width: 100%; max-width: 420px; height: auto; border-radius: var(--radius-lg); background: var(--rock-100); }
 .slab { display: block; }
 .status { color: var(--ink-muted); font-size: 15px; line-height: 22px; text-align: center; text-wrap: balance; }
 .status.over { color: var(--signal-over); font-weight: 600; }
 .status.win { color: var(--ink); font-weight: 600; }
+.status.guide { color: var(--ink); }
 
 /* Sections */
 .section { padding-block: 48px; }
@@ -87,24 +88,30 @@ button { font: inherit; color: inherit; }
 .count { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--rock-100);
   font-weight: 700; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
 
-/* The playable rocks: the game's own column */
+/* The playable boards: the game's own column.
+   The canvas draws the board; over it sits one focusable element per atom, each with its own list of
+   neighbours, so the whole thing can be played with a keyboard or read out by a screen reader. Those
+   elements take no pointer events, so a finger or a mouse reaches the canvas underneath. */
 .demo { max-width: 520px; margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-3); font-size: 15px; line-height: 22px; }
 .demo .bar { display: flex; align-items: center; gap: var(--space-3); }
 .demo .where { flex: 1; min-width: 0; }
 .demo h3 { font-weight: 800; font-size: 28px; line-height: 30px; letter-spacing: -.01em; }
 .demo .stage { display: flex; align-items: center; justify-content: center; }
-.demo canvas { touch-action: pan-y; display: block; border-radius: var(--radius-lg); background: var(--rock-100); cursor: pointer; -webkit-user-select: none; user-select: none; }
-.legend { min-height: 36px; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
-.chip { display: flex; align-items: center; gap: 6px; background: var(--rock-100); border: 1.5px solid var(--rock-line); border-radius: var(--radius-pill);
-  padding: 4px 10px 4px 6px; min-height: 36px; font-size: 13px; line-height: 18px; font-weight: 600; cursor: pointer; }
-.chip i { width: 20px; height: 20px; border-radius: var(--radius-sm); display: grid; place-items: center; font-family: var(--font-display); font-style: normal; font-weight: 700; font-size: 11px; line-height: 1; }
-.chip i.wide { font-size: 9.5px; letter-spacing: -.02em; }
-.chip b { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-.chip.done { opacity: .55; }
-.chip.over { border-color: var(--signal-over); color: var(--signal-over); }
+.demo .board { position: relative; }
+.demo canvas { touch-action: none; display: block; border-radius: var(--radius-lg); background: var(--rock-100); cursor: pointer; -webkit-user-select: none; user-select: none; }
+.atoms { position: absolute; inset: 0; pointer-events: none; }
+.atom-slot { position: absolute; transform: translate(-50%, -50%); }
+.atom { display: block; width: var(--atom, 44px); height: var(--atom, 44px); padding: 0; border: 0; background: none;
+  border-radius: 50%; cursor: pointer; pointer-events: none; }
+.atom:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; border-radius: 50%; }
+.atom-menu { position: absolute; left: 50%; top: calc(50% + var(--atom, 44px) / 2 + 6px); transform: translateX(-50%); z-index: 3;
+  display: grid; gap: 4px; width: max-content; max-width: 250px; padding: 6px; pointer-events: auto;
+  background: var(--rock-000); border: 1.5px solid var(--rock-line); border-radius: var(--radius-md); }
+.atom-menu .quiet { min-height: 36px; padding: 6px 12px; font-size: 13px; font-weight: 600; justify-content: flex-start; text-align: left; }
+.left { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; min-height: 22px; }
 .demo .status { min-height: 44px; }
 .controls { display: flex; gap: var(--space-2); justify-content: center; flex-wrap: wrap; }
-.tiles { display: flex; gap: var(--space-2); justify-content: center; margin-top: var(--space-2); }
+.tiles { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; margin-top: var(--space-2); }
 .tile { width: 48px; height: 48px; border-radius: var(--radius-md); border: 1.5px solid var(--rock-line); background: var(--rock-100);
   font-family: var(--font-display); font-weight: 700; font-size: 20px; cursor: pointer; position: relative; }
 .tile.solved { background: var(--sage); border-color: var(--sage-deep); color: var(--on-species); }

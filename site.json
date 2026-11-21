@@ -2,7 +2,7 @@
   "_comment": "Everything a person might need to change before publishing. Edit, then run: python3 build.py. No personal contact details belong in this file or anywhere in this repo.",
   "app_name": "Lichen",
   "store_name": "Lichen: Daily Logic Puzzle",
-  "tagline": "Gather the atoms. Make the compound.",
+  "tagline": "Bond the atoms. Find the molecule.",
   "developer_name": "Denvered",
   "support_email": "support@denvered.com",
   "github_user": "jakeintech",
@@ -12,27 +12,31 @@
   "_comment_store": "Not released yet. app_store_id is for the Smart App Banner and the App Store badge link; both are HTML comments in the built pages until release (search the pages for 'AT RELEASE').",
   "app_store_id": "6837024404",
   "copyright_year": 2026,
-  "last_updated": "2026-11-19",
+  "last_updated": "2026-11-21",
   "unlock_name": "Lichen Unlocked",
   "_comment_price": "The only place the price lives. Change it here and rebuild. null makes the pages say 'one purchase' and name no price.",
   "unlock_price": "$4.99",
   "requires": "iOS 18 or iPadOS 18, or later",
-  "_comment_screens": "Three screenshots, in this order: the first rock at its start, a rock part made with a ring previewed, a compound made. Replace the PNGs in place (any size; the build reads width and height from the files). The alt text and captions below are written to stay true for any screenshots of those three moments; tighten them once the final pictures are in.",
+  "_comment_counts": "The field guide's size and the number of molecules that can be collected, both from the app. 149 molecules exist; 145 of them can be made on a board.",
+  "guide_boards": 60,
+  "molecule_count": 145,
+  "card_alt": "The name Lichen beside a board of atoms marked O, C, CH and CH3, joined by single and double bonds, with one pair still to bond.",
+  "_comment_screens": "Three App Store screenshots, copied from the app repo at appstore/screenshots/final/APP_IPHONE_67: 02-preview, 01-reveal and 07-table. Replace the PNGs in place (any size; the build reads width and height from the files) and keep the alt text and captions true to what each one shows.",
   "screens": [
     {
       "file": "assets/screens/01.png",
-      "alt": "The first rock, acetic acid, before any tap. Each colony's badge shows the cells it still has to fill.",
-      "caption": "The start. Each badge is the cells a colony still needs."
+      "alt": "Molecule 13 of the field guide, benzene, part drawn. Six carbon atoms in two columns; three carry a number for the bonds they still need and three carry a check. Single and double bonds join them, and a dotted line marks a pair that could still bond.",
+      "caption": "Each atom shows how many bonds it still needs."
     },
     {
       "file": "assets/screens/02.png",
-      "alt": "A rock part made. One colony is held and its next ring is drawn with dashed outlines.",
-      "caption": "Hold a colony to preview its ring."
+      "alt": "A finished Daily board. Carbon, nitrogen and oxygen atoms are joined into one molecule, and a card below names it: Caffeine, C8H10N4O2, found naturally in coffee and tea.",
+      "caption": "Place the last bond and the molecule has a name."
     },
     {
       "file": "assets/screens/03.png",
-      "alt": "A rock fully covered. Every badge shows a check and the line under the rock says the compound is made.",
-      "caption": "Every count filled. The compound is made."
+      "alt": "The Atlas screen: a periodic table with hydrogen, carbon, nitrogen and oxygen lit up, and below it a grid of molecules already made, each drawn as its board.",
+      "caption": "Every molecule you make lights its elements."
     }
   ]
 }
