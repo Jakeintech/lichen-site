@@ -38,7 +38,7 @@ CFG = json.loads((ROOT / 'site.json').read_text())
 PAGES = ['index.html', 'support.html', 'press.html', 'privacy-policy.html', 'terms-of-service.html', '404.html']
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 SVG_LEAF = {'rect', 'circle', 'path', 'line', 'polygon', 'ellipse', 'use'}
-OUTBOUND_OK = {'www.apple.com', 'reportaproblem.apple.com', 'docs.github.com', urllib.parse.urlparse(CFG['site_url']).netloc}
+OUTBOUND_OK = {'apps.apple.com', 'www.apple.com', 'reportaproblem.apple.com', 'docs.github.com', urllib.parse.urlparse(CFG['site_url']).netloc}
 FORBIDDEN = re.compile(r'\b(brain\w*|IQ|memor(?:y|ies)|smarter|smartest|intelligen\w*|cognit\w*|educat\w*|teach\w*)\b', re.I)
 # Words the owner ruled out of every line a visitor can read, and the old colony names players no longer see.
 BANNED_COPY = re.compile(r'\b(generators?|solvers?|Sulphur|Rust|Slate|Plum|diamonds?)\b', re.I)
