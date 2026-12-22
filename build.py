@@ -306,8 +306,7 @@ def layout(name, meta, body, cfg, tokens):
     else:
         head.append(f'<link rel="canonical" href="{canonical}">')
     head += [
-        f'<!-- AT RELEASE: Smart App Banner. Move the next line out of this comment.\n'
-        f'     <meta name="apple-itunes-app" content="app-id={cfg["app_store_id"]}">\n-->',
+        f'<meta name="apple-itunes-app" content="app-id={cfg["app_store_id"]}">',
         '<meta name="color-scheme" content="light dark">',
         f'<meta name="theme-color" content="{light["rock-000"]}" media="(prefers-color-scheme: light)">',
         f'<meta name="theme-color" content="{dark["rock-000"]}" media="(prefers-color-scheme: dark)">',
@@ -405,9 +404,8 @@ def build():
         'unlock_price_note': f' It costs {esc(price)}.' if price else '',
         'unlock_price_fact': f', {esc(price)}' if price else '',
         'hero_visual': hero_visual(pack, geo), 'steps': steps(pack, geo), 'screens': screens(cfg),
-        'store_cta': ('<!-- AT RELEASE: replace this paragraph with Apple\'s official App Store badge, unaltered, linked to\n'
-                      f'     https://apps.apple.com/app/id{cfg["app_store_id"]} -->\n'
-                      '<p class="soon">Coming soon to the App Store</p>'),
+        'store_cta': (f'<a class="primary" href="https://apps.apple.com/app/id{cfg["app_store_id"]}?ct=site-home">'
+                      'Download on the App Store</a>'),
         'press_slots': '<ul class="slots">' + ''.join([
             press_slot('App icon', 'PNG, 1024 by 1024', 'assets/press/lichen-icon-1024.png', 'Download the icon'),
             press_slot('Screenshots', 'ZIP of PNGs, iPhone and iPad', 'assets/press/lichen-screenshots.zip', 'Download the screenshots'),
