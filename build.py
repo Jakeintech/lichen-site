@@ -40,7 +40,7 @@ APP_REPO = ROOT.parent / 'Lichen'
 # How many of the exported boards the page offers to play. The rest stay in src/bonds.json, where
 # they widen what tools/test-parity.js checks.
 DEMO_BOARDS = 8
-PAGES = ['index', 'support', 'press', 'privacy-policy', 'terms-of-service', '404']
+PAGES = ['index', 'practice-drawing-covalent-bonds', 'support', 'press', 'privacy-policy', 'terms-of-service', '404']
 FONTS = [('BricolageGrotesque-Bold', 700), ('BricolageGrotesque-ExtraBold', 800)]
 SYSTEM_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
 AT_REST = 'Drag between atoms to bond them.'
@@ -135,7 +135,7 @@ def jpeg_size(path):
 def long_date(iso):
     y, m, d = (int(p) for p in iso.split('-'))
     months = 'January February March April May June July August September October November December'.split()
-    return f'{d} {months[m - 1]} {y}'
+    return f'{months[m - 1]} {d}, {y}'
 
 
 def esc(s):
@@ -263,7 +263,7 @@ def press_slot(title, kind, path, link_text):
     if exists(path):
         state = f'<a href="{path}" download>{esc(link_text)}</a>'
     else:
-        state = '<span class="pending">Available at launch</span>'
+        state = '<span class="pending">Not posted yet</span>'
     return (f'<li class="slot"><!-- PRESS SLOT: add {path} and rebuild; this line becomes a download link. -->'
             f'<h3>{esc(title)}</h3><p>{esc(kind)}</p><p>{state}</p></li>')
 
@@ -271,8 +271,9 @@ def press_slot(title, kind, path, link_text):
 def json_ld(cfg, description):
     data = {
         '@context': 'https://schema.org', '@type': 'VideoGame',
-        'name': cfg['app_name'], 'alternateName': cfg['store_name'],
+        'name': cfg['store_name'], 'alternateName': cfg['app_name'],
         'description': description, 'url': cfg['site_url'], 'image': cfg['site_url'] + 'assets/og-card.png',
+        'downloadUrl': f"https://apps.apple.com/app/id{cfg['app_store_id']}",
         'genre': ['Puzzle', 'Logic puzzle'], 'applicationCategory': 'GameApplication',
         'operatingSystem': cfg['requires'], 'gamePlatform': ['iPhone', 'iPad'], 'playMode': 'SinglePlayer',
         'inLanguage': 'en', 'isAccessibleForFree': True,
@@ -283,6 +284,18 @@ def json_ld(cfg, description):
                                    'adds field guide boards 16 to 60, the full Daily archive, Steady and Thorny wild '
                                    'boards, all of Study, and keepsake plates. No ads and no subscription.')},
     }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+
+
+def faq_ld(body):
+    """FAQPage data for a page with a <section class="faq">, read from the answers a visitor sees, so the two cannot differ."""
+    m = re.search(r'<section class="faq">(.*?)</section>', body, re.S)
+    if not m:
+        return ''
+    plain = lambda s: html.unescape(re.sub(r'<[^>]+>', '', s)).strip()
+    pairs = re.findall(r'<h3>(.*?)</h3>\s*<p>(.*?)</p>', m.group(1), re.S)
+    data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}} for q, a in pairs]}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('</', '<\\/') + '</script>'
 
 
@@ -326,6 +339,8 @@ def layout(name, meta, body, cfg, tokens):
     ]
     if name == 'index':
         head.append(json_ld(cfg, meta['description']))
+    elif faq_ld(body):
+        head.append(faq_ld(body))
     head.append('</head>')
 
     def nav(href, label, page):
@@ -340,7 +355,7 @@ def layout(name, meta, body, cfg, tokens):
     foot = (
         '</main>\n<footer class="site-foot"><div class="wrap">\n'
         f'<p class="foot-brand">{esc(cfg["app_name"])}<span>{esc(cfg["tagline"])}</span></p>\n'
-        f'<nav class="foot-nav" aria-label="Pages">{nav(home, "Home", "index")}{nav(base + "support.html", "Support", "support")}'
+        f'<nav class="foot-nav" aria-label="Pages">{nav(home, "Home", "index")}{nav(base + "practice-drawing-covalent-bonds.html", "Practice drawing bonds", "practice-drawing-covalent-bonds")}{nav(base + "support.html", "Support", "support")}'
         f'{nav(base + "press.html", "Press", "press")}{nav(base + "privacy-policy.html", "Privacy Policy", "privacy-policy")}'
         f'{nav(base + "terms-of-service.html", "Terms of Service", "terms-of-service")}</nav>\n'
         f'<p>Questions: <a href="mailto:{mail}">{mail}</a></p>\n'
@@ -424,7 +439,7 @@ def build():
         render(name, ctx, cfg, tokens)
 
     urls = ''.join(f"<url><loc>{cfg['site_url']}{'' if n == 'index' else n + '.html'}</loc>"
-                   f"<lastmod>{cfg['last_updated']}</lastmod></url>\n" for n in PAGES if n != '404')
+                   f"<lastmod>{cfg['pages_updated']}</lastmod></url>\n" for n in PAGES if n != '404')
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
     write('robots.txt', f"User-agent: *\nAllow: /\n\nSitemap: {cfg['site_url']}sitemap.xml\n")
